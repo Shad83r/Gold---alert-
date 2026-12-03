@@ -1,0 +1,17 @@
+{
+ "alerted": [],
+ "day": "2026-12-03",
+ "day_alerts": 0,
+ "fails": 0,
+ "hb": "2026-12-03",
+ "open": [],
+ "stats": {
+  "cancel": 0,
+  "expired": 0,
+  "r": 0.0,
+  "sl": 0,
+  "timeout": 0,
+  "tp": 0
+ },
+ "used": {}
+}
