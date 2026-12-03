@@ -1,0 +1,53 @@
+name: gold-alerts
+
+on:
+  schedule:
+    - cron: "*/5 6-20 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Sirf Telegram test message bhejo"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gold-alerts
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install numpy
+
+      - name: Telegram test
+        if: ${{ inputs.test }}
+        run: python alert_bot.py --test
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      - name: Run alert bot
+        if: ${{ !inputs.test }}
+        run: python alert_bot.py
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TWELVEDATA_KEY: ${{ secrets.TWELVEDATA_KEY }}
+
+      - name: Save state
+        run: |
+          git config user.name "gold-bot"
+          git config user.email "gold-bot@users.noreply.github.com"
+          git add alert_state.json || true
+          git diff --cached --quiet || (git commit -m "state" && git push)
